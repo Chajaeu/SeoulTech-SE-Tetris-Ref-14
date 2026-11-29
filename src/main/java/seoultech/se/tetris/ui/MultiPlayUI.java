@@ -43,6 +43,7 @@ public final class MultiPlayUI extends PlayUI {
     private PauseTransition matchClock;
     private P2PGame p2pGame;
     private boolean p2pMode;
+    private boolean p2pServer;
     private boolean networkPaused;
     private boolean viewDisposed;
     private boolean localGameOverReported;
@@ -69,7 +70,7 @@ public final class MultiPlayUI extends PlayUI {
     private void openP2P(Stage stage, UIResolution.Size resolution, boolean server,
             boolean itemMode, boolean timeMode, int durationSeconds, P2PGame p2pGame) throws Exception {
         this.stage = stage; this.resolution = resolution; this.itemMode = itemMode;
-        this.timeMode = timeMode; this.p2pGame = p2pGame; p2pMode = true;
+        this.timeMode = timeMode; this.p2pGame = p2pGame; p2pMode = true; p2pServer = server;
         var settings = new SettingsRepository().loadSettings();
         List<KeyCode> keys = List.of(KeyCode.valueOf(settings.getKeyLeft()),
             KeyCode.valueOf(settings.getKeyRight()), KeyCode.valueOf(settings.getKeyDown()),
@@ -357,7 +358,7 @@ public final class MultiPlayUI extends PlayUI {
             Runnable onRestart, Runnable onBack) throws IOException {
         if (!p2pMode || finished) return;
         finished = true; disposeGame();
-        showOverlay(Result.create(winner, score1, score2, onRestart, onBack), "resultOverlay");
+        showOverlay(Result.createP2P(winner, score1, score2, p2pServer, onRestart, onBack), "resultOverlay");
     }
 
     void suspendForNetworkIssue() {
