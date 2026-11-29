@@ -189,7 +189,8 @@ public final class P2PGame implements NetworkListener, AutoCloseable {
             boolean hostReady = current.role() == PeerRole.HOST ? current.localReady() : current.remoteReady();
             boolean guestReady = current.role() == PeerRole.CLIENT ? current.localReady() : current.remoteReady();
             onLobbyState(bridge.network().isConnected(), hostReady, guestReady,
-                current.mode() == VersusMode.ITEM, current.mode() == VersusMode.TIMED);
+                selectedMode != null && selectedMode.itemMode(),
+                selectedMode != null && selectedMode.timeMode());
         });
     }
     private void showLobby() throws IOException {
@@ -208,10 +209,7 @@ public final class P2PGame implements NetworkListener, AutoCloseable {
     }
     private void requestMode(boolean selectedItem, boolean selectedTime) {
         if (!server || !connected || phase != Phase.LOBBY) return;
-        // Infra 모드는 단일 선택이다. 새로 켠 옵션을 우선하고 반대 옵션은 통지로 해제한다.
-        VersusMode mode = selectedItem && !itemMode ? VersusMode.ITEM
-            : selectedTime && !timeMode ? VersusMode.TIMED
-            : selectedItem ? VersusMode.ITEM : selectedTime ? VersusMode.TIMED : VersusMode.NORMAL;
+        VersusMode mode = VersusMode.fromFlags(selectedItem, selectedTime);
         try { bridge.network().selectMode(mode); }
         catch (RuntimeException ex) { onNetworkError(ex.getMessage()); }
     }
@@ -220,7 +218,7 @@ public final class P2PGame implements NetworkListener, AutoCloseable {
     }
 
     @Override public void onMatchStarted(VersusMode mode, int durationSeconds) {
-        onMatchStarted(mode == VersusMode.ITEM, mode == VersusMode.TIMED, durationSeconds);
+        onMatchStarted(mode.itemMode(), mode.timeMode(), durationSeconds);
     }
 
     public void onMatchStarted(boolean selectedItem, boolean selectedTime, int durationSeconds) {
