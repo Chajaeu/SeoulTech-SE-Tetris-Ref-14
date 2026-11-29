@@ -6,6 +6,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.Pane;
 import seoultech.se.tetris.game.Game;
 
 public final class Result {
@@ -33,6 +34,16 @@ public final class Result {
 
     static Parent create(Winner winner, int score1, int score2, Runnable onRestart,
             Runnable onBack) throws IOException {
+        return create(winner, score1, score2, 0, onRestart, onBack);
+    }
+
+    static Parent createP2P(Winner winner, int score1, int score2, boolean server,
+            Runnable onRestart, Runnable onBack) throws IOException {
+        return create(winner, score1, score2, server ? 1 : 2, onRestart, onBack);
+    }
+
+    private static Parent create(Winner winner, int score1, int score2, int localPlayer,
+            Runnable onRestart, Runnable onBack) throws IOException {
         FXMLLoader loader = new FXMLLoader(Result.class.getResource("fxml/Result.fxml"));
         Parent root = loader.load();
         Label firstPlace = (Label) loader.getNamespace().get("firstPlaceLabel");
@@ -51,6 +62,14 @@ public final class Result {
             secondPlace.setText("2ND : PLAYER " + (player1Won ? 2 : 1));
             firstScore.setText("Score : " + (player1Won ? score1 : score2));
             secondScore.setText("Score : " + (player1Won ? score2 : score1));
+        }
+
+        if (localPlayer != 0) {
+            int firstPlayer = winner == Winner.PLAYER_2 ? 2 : 1;
+            Label ownPlace = localPlayer == firstPlayer ? firstPlace : secondPlace;
+            Pane ownRow = (Pane) ownPlace.getParent();
+            ownRow.setStyle(ownRow.getStyle() + ";-fx-background-color: linear-gradient(to bottom, "
+                + "#FFF06A 0%, #FFD329 45%, #FF9D0A 100%);");
         }
 
         Button restart = (Button) loader.getNamespace().get("startButton");
