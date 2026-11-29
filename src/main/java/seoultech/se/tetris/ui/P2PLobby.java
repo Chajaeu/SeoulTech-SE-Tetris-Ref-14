@@ -46,7 +46,7 @@ public final class P2PLobby {
             button.setDisable(!server);
             button.setOnAction(e -> onMode.accept(itemOn.isSelected(), timeOn.isSelected()));
         }
-        // 현재 Infra의 시작 확정 통지가 우선이다. 이 버튼이 게임을 직접 실행하지 않는다.
+        // 서버의 Start도 자신의 Ready 요청이다. 양측 Ready 이후 시작은 Infra가 확정한다.
         start.setVisible(server); start.setManaged(server);
         start.setOnAction(e -> onStart.run());
         back.setOnAction(e -> onBack.run()); close.setOnAction(e -> onBack.run());
@@ -62,11 +62,17 @@ public final class P2PLobby {
     /** JavaFX 스레드에서 호출한다. setSelected는 송신 콜백을 발생시키지 않는다. */
     public void updateState(boolean connected, boolean hostReady, boolean guestReady,
             boolean itemMode, boolean timeMode) {
+        updateState(connected, hostReady, guestReady, itemMode, timeMode, true);
+    }
+
+    public void updateState(boolean connected, boolean hostReady, boolean guestReady,
+            boolean itemMode, boolean timeMode, boolean modeSelected) {
         serverReady.setSelected(hostReady); clientReady.setSelected(guestReady);
-        serverReady.setDisable(!connected || !server); clientReady.setDisable(!connected || server);
+        serverReady.setDisable(!connected || !server || !modeSelected);
+        clientReady.setDisable(!connected || server || !modeSelected);
         (itemMode ? itemOn : itemOff).setSelected(true);
         (timeMode ? timeOn : timeOff).setSelected(true);
-        start.setDisable(!server || !connected || !hostReady || !guestReady);
+        start.setDisable(!server || !connected || !modeSelected || hostReady);
     }
 
     private static void pair(ToggleButton off, ToggleButton on) {

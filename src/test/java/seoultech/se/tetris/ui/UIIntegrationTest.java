@@ -398,8 +398,9 @@ class UIIntegrationTest {
             stage = new Stage();
             MainMenuUI.show(stage, UIResolution.Size.SMALL);
             Parent root = stage.getScene().getRoot();
-            assertNotNull(node(root, "startButton", Button.class));
-            assertTrue(node(root, "normalModeButton", ToggleButton.class).isSelected());
+            assertNotNull(node(root, "normalGameButton", Button.class));
+            assertNotNull(node(root, "localGameButton", Button.class));
+            assertNotNull(node(root, "p2pGameButton", Button.class));
             node(root, "settingButton", Button.class).fire();
             Parent popup = node(root, "settingPopup", Parent.class);
             node(root, "settingButton", Button.class).fire();
@@ -440,9 +441,11 @@ class UIIntegrationTest {
             stage = new Stage();
             MainMenuUI.show(stage, UIResolution.Size.SMALL);
             Parent menu = stage.getScene().getRoot();
-            node(menu, "hardDifficultyButton", ToggleButton.class).fire();
-            node(menu, "itemModeButton", ToggleButton.class).fire();
-            node(menu, "startButton", Button.class).fire();
+            node(menu, "normalGameButton", Button.class).fire();
+            Parent setup = node(menu, "gameSetupPopup", Parent.class);
+            node(setup, "hardDifficultyButton", ToggleButton.class).fire();
+            node(setup, "itemModeButton", ToggleButton.class).fire();
+            node(setup, "startButton", Button.class).fire();
             Parent gameScreen = stage.getScene().getRoot();
             assertNotNull(node(gameScreen, "currentScore", Label.class));
             assertEquals(Difficulty.HARD, new SettingsRepository().loadSettings().getDifficulty());
@@ -460,7 +463,7 @@ class UIIntegrationTest {
             Event.fireEvent(gameScreen, pressed(KeyCode.P));
             Parent overlay = node(gameScreen, "pauseOverlay", Parent.class);
             node(overlay, "mainMenuButton", Button.class).fire();
-            assertNotNull(stage.getScene().getRoot().lookup("#startButton"));
+            assertNotNull(node(stage.getScene().getRoot(), "normalGameButton", Button.class));
             assertNotSame(gameScreen, stage.getScene().getRoot());
             return null;
         });
