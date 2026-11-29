@@ -43,6 +43,7 @@ public final class MultiPlayUI extends PlayUI {
     private PauseTransition matchClock;
     private P2PGame p2pGame;
     private boolean p2pMode;
+    private boolean p2pServer;
     private boolean networkPaused;
     private boolean viewDisposed;
     private boolean localGameOverReported;
@@ -69,7 +70,7 @@ public final class MultiPlayUI extends PlayUI {
     private void openP2P(Stage stage, UIResolution.Size resolution, boolean server,
             boolean itemMode, boolean timeMode, int durationSeconds, P2PGame p2pGame) throws Exception {
         this.stage = stage; this.resolution = resolution; this.itemMode = itemMode;
-        this.timeMode = timeMode; this.p2pGame = p2pGame; p2pMode = true;
+        this.timeMode = timeMode; this.p2pGame = p2pGame; p2pMode = true; p2pServer = server;
         var settings = new SettingsRepository().loadSettings();
         List<KeyCode> keys = List.of(KeyCode.valueOf(settings.getKeyLeft()),
             KeyCode.valueOf(settings.getKeyRight()), KeyCode.valueOf(settings.getKeyDown()),
@@ -340,24 +341,42 @@ public final class MultiPlayUI extends PlayUI {
     }
 
     void updateOpponent(Cell[][] board, Cell[][] next, int score, Cell[][] pendingAttack) {
+        updateOpponent(board, next, score, pendingAttack, null);
+    }
+
+    void updateOpponent(Cell[][] board, Cell[][] next, int score, Cell[][] pendingAttack,
+            boolean[][] deleteMask) {
         if (!p2pMode || viewDisposed || finished || networkPaused) return;
         drawCells(opponentBoardPane, board, true);
         drawCells(opponentNextPane, next, false);
         opponentScoreLabel.setText(Integer.toString(score));
         drawPendingAttack(opponentStatusPane, pendingAttack);
+        if (deleteMask != null) {
+            for (int row = 0; row < deleteMask.length; row++) {
+                for (int col = 0; col < deleteMask[row].length; col++) {
+                    if (!deleteMask[row][col]) continue;
+                    StackPane tile = (StackPane) opponentBoardPane.lookup("#boardCell-" + row + "-" + col);
+                    if (tile != null) ((Rectangle) tile.getChildren().getFirst()).setFill(Color.WHITE);
+                }
+            }
+        }
     }
 
     void updateP2PStatus(int remainingSeconds, long rttMillis) {
+        updateP2PStatus(remainingSeconds, rttMillis, false);
+    }
+
+    void updateP2PStatus(int remainingSeconds, long rttMillis, boolean lagging) {
         if (!p2pMode || viewDisposed) return;
         p2pTimerLabel.setText(formatTime(Math.max(0, remainingSeconds)));
-        networkLabel.setText(rttMillis < 0 ? "— ms" : rttMillis + " ms");
+        networkLabel.setText((lagging ? "LAG " : "") + (rttMillis < 0 ? "— ms" : rttMillis + " ms"));
     }
 
     void showP2PResult(Result.Winner winner, int score1, int score2,
             Runnable onRestart, Runnable onBack) throws IOException {
         if (!p2pMode || finished) return;
         finished = true; disposeGame();
-        showOverlay(Result.create(winner, score1, score2, onRestart, onBack), "resultOverlay");
+        showOverlay(Result.createP2P(winner, score1, score2, p2pServer, onRestart, onBack), "resultOverlay");
     }
 
     void suspendForNetworkIssue() {
