@@ -105,12 +105,12 @@ class GameMovementTest {
         game.moveDown();
         assertEquals(6, current(game).getRow());
         assertEquals(4, current(game).getCol());
-        assertEquals(difficulty, game.getScore());
+        assertEquals(1, game.getScore());
 
         game.tick();
         assertEquals(7, current(game).getRow());
         assertEquals(4, current(game).getCol());
-        assertEquals(2 * difficulty, game.getScore());
+        assertEquals(2, game.getScore());
         assertEquals(0, occupied(board(game).getBoardCopy()));
     }
 
@@ -143,7 +143,7 @@ class GameMovementTest {
         game.harddrop();
 
         assertSame(expectedNext, current(game));
-        assertEquals(18 * Game.NORMAL, game.getScore());
+        assertEquals(18, game.getScore());
         for (int r = 18; r < 20; r++) {
             for (int c = 4; c <= 5; c++) {
                 assertEquals('O', board(game).getCell(r, c).getType());
@@ -156,12 +156,12 @@ class GameMovementTest {
 
         // 고정 입력 하나로 새 블럭까지 떨어지지 않는다.
         assertEquals(0, current(game).getRow());
-        assertEquals(18 * Game.NORMAL, game.getScore());
+        assertEquals(18, game.getScore());
         assertEquals(4, occupied(game.getNextMino()));
 
         game.tick();
         assertEquals(1, current(game).getRow());
-        assertEquals(19 * Game.NORMAL, game.getScore());
+        assertEquals(19, game.getScore());
     }
 
     @Test
@@ -173,7 +173,7 @@ class GameMovementTest {
         game.harddrop();
 
         assertSame(expectedNext, current(game));
-        assertEquals(8 * Game.NORMAL, game.getScore());
+        assertEquals(8, game.getScore());
         for (int r = 8; r <= 9; r++) {
             for (int c = 4; c <= 5; c++) {
                 assertEquals('O', board(game).getCell(r, c).getType());
@@ -222,7 +222,7 @@ class GameMovementTest {
 
         game.tick();
         assertEquals(6, current(game).getRow());
-        assertEquals(Game.NORMAL, game.getScore());
+        assertEquals(1, game.getScore());
 
         game.gameover();
         game.pause();
@@ -273,6 +273,70 @@ class GameMovementTest {
     }
 
     @Test
+    void iSpawnsNormallyAndCanRotateImmediately() {
+        Game game = readyToSpawnI(Mino.NO_ITEM);
+
+        game.harddrop();
+
+        assertFalse(game.getIsGameover());
+        assertEquals(0, current(game).getRow());
+        assertEquals('I', game.getDisplayBoard()[1][3].getType());
+
+        game.rotateCW();
+        Cell[][] display = game.getDisplayBoard();
+        for (int row = 0; row < 4; row++) {
+            assertEquals('I', display[row][5].getType());
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(chars = {Mino.NO_ITEM, Mino.LINE_CLEAR, Mino.COLUMN_CLEAR})
+    void iSpawnsOneRowHigherWhenSecondRowIsBlocked(char itemType) {
+        Game game = readyToSpawnI(itemType);
+        board(game).setCell(1, 4, new Cell('Z'));
+
+        game.harddrop();
+
+        assertFalse(game.getIsGameover());
+        assertEquals(-1, current(game).getRow());
+
+        Cell[][] display = game.getDisplayBoard();
+        int itemCells = 0;
+        for (int col = 3; col <= 6; col++) {
+            Cell cell = display[0][col];
+            assertFalse(cell.isEmpty());
+            if (cell.isItem()) {
+                assertEquals(itemType, cell.getType());
+                itemCells++;
+            }
+        }
+        assertEquals(itemType == Mino.NO_ITEM ? 0 : 1, itemCells);
+        assertEquals('Z', display[1][4].getType());
+    }
+
+    @Test
+    void blockedISpawnShowsFailedPieceAndKeepsFixedBoard() {
+        Game game = readyToSpawnI(Mino.NO_ITEM);
+        board(game).setCell(0, 4, new Cell('J'));
+        board(game).setCell(1, 4, new Cell('Z'));
+
+        game.harddrop();
+
+        assertTrue(game.getIsGameover());
+        assertTrue(game.hasCurrentMino());
+        assertEquals(0, current(game).getRow());
+        assertEquals('Z', board(game).getCell(1, 4).getType());
+        assertEquals('I', game.getDisplayBoard()[1][4].getType());
+    }
+
+    private Game readyToSpawnI(char itemType) {
+        Game game = new Game(Game.NORMAL, itemType != Mino.NO_ITEM);
+        set(game, "currentMino", at(new Mino('O'), 18, 0));
+        set(game, "nextMino", new Mino('I', itemType));
+        return game;
+    }
+
+    @Test
     void newGameDoesNotInheritPreviousGameState() {
         Game previous = gameWaitingForDeletion();
         previous.deleteCells();
@@ -280,11 +344,13 @@ class GameMovementTest {
         previous.gameover();
         assertEquals(100, previous.getScore());
         assertEquals(1, previous.getLines());
+        assertEquals(1, previous.getCombo());
 
         Game fresh = new Game(Game.EASY, true);
         assertEquals(0, occupied(board(fresh).getBoardCopy()));
         assertEquals(0, fresh.getScore());
         assertEquals(0, fresh.getLines());
+        assertEquals(0, fresh.getCombo());
         assertEquals(1, fresh.getLevel());
         assertEquals(1000, fresh.getTickInterval());
         assertFalse(fresh.getIsPaused());
@@ -313,6 +379,7 @@ class GameMovementTest {
         String nextShape = contents(game.getNextMino());
         String deletionMask = Arrays.deepToString(game.getDeleteWaitingCells());
         int score = game.getScore();
+        int combo = game.getCombo();
         int lines = game.getLines();
         int level = game.getLevel();
         int interval = game.getTickInterval();
@@ -329,6 +396,7 @@ class GameMovementTest {
         assertEquals(nextShape, contents(game.getNextMino()));
         assertEquals(deletionMask, Arrays.deepToString(game.getDeleteWaitingCells()));
         assertEquals(score, game.getScore());
+        assertEquals(combo, game.getCombo());
         assertEquals(lines, game.getLines());
         assertEquals(level, game.getLevel());
         assertEquals(interval, game.getTickInterval());
