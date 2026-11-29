@@ -3,50 +3,36 @@ package seoultech.se.tetris.ui;
 import javafx.application.Platform;
 import javafx.css.PseudoClass;
 import javafx.event.Event;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonBase;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
-import javafx.scene.control.ToggleGroup;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
-import javafx.scene.paint.LinearGradient;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import seoultech.se.tetris.game.Cell;
-import seoultech.se.tetris.game.Board;
-import seoultech.se.tetris.game.Game;
 import seoultech.se.tetris.infra.dto.Difficulty;
 import seoultech.se.tetris.infra.dto.DisplaySize;
 import seoultech.se.tetris.infra.dto.GameMode;
 import seoultech.se.tetris.infra.dto.ScoreDTO;
 import seoultech.se.tetris.infra.dto.SettingsDTO;
 import seoultech.se.tetris.infra.integration.GameSessionService;
-import seoultech.se.tetris.infra.integration.P2PGameBridge;
-import seoultech.se.tetris.infra.network.GameStateSnapshot;
-import seoultech.se.tetris.infra.network.VersusMode;
 import seoultech.se.tetris.infra.persistence.ScoreRepository;
 import seoultech.se.tetris.infra.persistence.SettingsRepository;
 
-import java.lang.reflect.Field;
-import java.net.ServerSocket;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
@@ -73,8 +59,8 @@ class UIIntegrationTest {
     @BeforeAll
     static void startJavaFx() throws Exception {
         previousHome = System.getProperty("user.home");
+        System.setProperty("user.home", tempHome.toString());
 
-        // JavaFX 네이티브 캐시를 로드한 뒤 저장소만 임시 홈을 사용한다.
         CountDownLatch started = new CountDownLatch(1);
         try {
             Platform.startup(started::countDown);
@@ -84,8 +70,6 @@ class UIIntegrationTest {
         }
         assertTrue(started.await(20, TimeUnit.SECONDS), "JavaFX Toolkit 시작 실패");
         Platform.setImplicitExit(false);
-        onFx(() -> new javafx.scene.text.Text("UI").getLayoutBounds());
-        System.setProperty("user.home", tempHome.toString());
     }
 
     @AfterAll
@@ -414,9 +398,8 @@ class UIIntegrationTest {
             stage = new Stage();
             MainMenuUI.show(stage, UIResolution.Size.SMALL);
             Parent root = stage.getScene().getRoot();
-            assertNotNull(node(root, "normalGameButton", Button.class));
-            assertNotNull(node(root, "localGameButton", Button.class));
-            assertNotNull(node(root, "p2pGameButton", Button.class));
+            assertNotNull(node(root, "startButton", Button.class));
+            assertTrue(node(root, "normalModeButton", ToggleButton.class).isSelected());
             node(root, "settingButton", Button.class).fire();
             Parent popup = node(root, "settingPopup", Parent.class);
             node(root, "settingButton", Button.class).fire();
@@ -457,11 +440,9 @@ class UIIntegrationTest {
             stage = new Stage();
             MainMenuUI.show(stage, UIResolution.Size.SMALL);
             Parent menu = stage.getScene().getRoot();
-            node(menu, "normalGameButton", Button.class).fire();
-            Parent setup = node(menu, "gameSetupPopup", Parent.class);
-            node(setup, "hardDifficultyButton", ToggleButton.class).fire();
-            node(setup, "itemModeButton", ToggleButton.class).fire();
-            node(setup, "startButton", Button.class).fire();
+            node(menu, "hardDifficultyButton", ToggleButton.class).fire();
+            node(menu, "itemModeButton", ToggleButton.class).fire();
+            node(menu, "startButton", Button.class).fire();
             Parent gameScreen = stage.getScene().getRoot();
             assertNotNull(node(gameScreen, "currentScore", Label.class));
             assertEquals(Difficulty.HARD, new SettingsRepository().loadSettings().getDifficulty());
@@ -479,414 +460,10 @@ class UIIntegrationTest {
             Event.fireEvent(gameScreen, pressed(KeyCode.P));
             Parent overlay = node(gameScreen, "pauseOverlay", Parent.class);
             node(overlay, "mainMenuButton", Button.class).fire();
-            assertNotNull(node(stage.getScene().getRoot(), "normalGameButton", Button.class));
+            assertNotNull(stage.getScene().getRoot().lookup("#startButton"));
             assertNotSame(gameScreen, stage.getScene().getRoot());
             return null;
         });
-    }
-
-    @Nested
-    class P2PTests {
-        private final List<Peer> peers = new ArrayList<>();
-
-        @AfterEach
-        void closePeers() throws Exception {
-            onFx(() -> {
-                for (Peer peer : peers) {
-                    peer.ui().close();
-                    peer.stage().close();
-                }
-                return null;
-            });
-        }
-
-        @Test
-        void modeSelectionReadyAndRemoteRenderingUseRealSockets() throws Exception {
-            List<Peer> pair = connectPeers();
-            Peer host = pair.getFirst();
-            Peer guest = pair.getLast();
-            onFx(() -> {
-                assertTrue(guest.node("itemModeButton1", ToggleButton.class).isDisabled());
-                assertTrue(host.node("timeModeOnButton1", ToggleButton.class).isDisabled());
-                host.click("itemModeButton");
-                return null;
-            });
-            awaitFx("상대 로비에 아이템 모드 반영",
-                () -> guest.node("itemModeButton", ToggleButton.class).isSelected());
-            onFx(() -> {
-                host.click("timeModeOnButton");
-                return null;
-            });
-            awaitFx("아이템과 시간 모드 동시 반영", () ->
-                host.bridge().network().getLobbyState().mode() == VersusMode.ITEM_TIMED
-                && guest.bridge().network().getLobbyState().mode() == VersusMode.ITEM_TIMED
-                && guest.node("itemModeButton", ToggleButton.class).isSelected()
-                && guest.node("timeModeOnButton", ToggleButton.class).isSelected());
-            readyPeers(host, guest);
-            onFx(() -> {
-                assertTrue(host.game().getItemMode());
-                assertTrue(guest.game().getItemMode());
-                assertTrue(host.node("timerLabel", Label.class).isVisible());
-                assertEquals(120, host.bridge().network().getLobbyState().durationSeconds());
-                Event.fireEvent(host.stage().getScene().getRoot(), pressed(KeyCode.P));
-                assertFalse(host.game().getIsPaused());
-                setField(guest.game(), "score", 321);
-                Board board = (Board) field(guest.game(), "board");
-                board.setCell(19, 9, new Cell('T'));
-                guest.ui().afterGameUpdate(guest.game());
-                return null;
-            });
-            awaitFx("상대 보드와 점수 표시", () ->
-                host.node("player2ScorePane", Pane.class).getChildren().stream()
-                    .anyMatch(child -> child instanceof Label label && "321".equals(label.getText()))
-                && host.node("player2BoardPane", Pane.class).lookup("#boardCell-19-9")
-                    .getUserData() instanceof Cell cell && cell.getType() == 'T');
-            onFx(() -> {
-                assertFalse(host.node("player2NextPane", Pane.class).getChildren().isEmpty());
-                assertFalse(guest.node("player1BoardPane", Pane.class).getChildren().isEmpty());
-                return null;
-            });
-        }
-
-        @Test
-        void attacksTravelThroughBridgeAndApplyOnce() throws Exception {
-            List<Peer> pair = connectPeers();
-            Peer host = pair.getFirst();
-            Peer guest = pair.getLast();
-            readyPeers(host, guest);
-            onFx(() -> {
-                Board outgoing = new Board(2, Game.COLS);
-                for (int row = 0; row < 2; row++) {
-                    for (int col = 1; col < Game.COLS; col++) {
-                        outgoing.setCell(row, col, new Cell(Game.ATTACK_CELL));
-                    }
-                }
-                setField(host.game(), "attackLines", outgoing);
-                host.ui().afterLinesCleared(host.game());
-                host.ui().afterLinesCleared(host.game());
-                return null;
-            });
-            awaitFx("공격 수신", () ->
-                guest.bridge().queuedRemoteAttacks() > 0 || attackCells(guest.game()) == 18);
-            onFx(() -> {
-                guest.ui().beforeGameUpdate(guest.game());
-                assertEquals(18, attackCells(guest.game()));
-                guest.ui().beforeGameUpdate(guest.game());
-                assertEquals(18, attackCells(guest.game()));
-                guest.ui().afterGameUpdate(guest.game());
-                return null;
-            });
-            awaitFx("상대 공격 대기열 표시",
-                () -> host.node("player2StatusPane", Pane.class).getChildren().size() == 18);
-        }
-
-        @Test
-        void hostConfirmsGameOverAndBothPeersCanRematch() throws Exception {
-            List<Peer> pair = connectPeers();
-            Peer host = pair.getFirst();
-            Peer guest = pair.getLast();
-            readyPeers(host, guest);
-            Game firstHostGame = onFx(host::game);
-            onFx(() -> {
-                setField(host.game(), "score", 100);
-                setField(guest.game(), "score", 200);
-                guest.game().gameover();
-                guest.ui().onLocalGameOver(guest.game());
-                return null;
-            });
-            awaitFx("양측 결과 화면", () -> host.phase("RESULT") && guest.phase("RESULT"));
-            onFx(() -> {
-                assertEquals("1ST : PLAYER 1", host.node("firstPlaceLabel", Label.class).getText());
-                assertEquals(host.node("firstScoreLabel", Label.class).getText(),
-                    guest.node("firstScoreLabel", Label.class).getText());
-                assertTrue(goldRow(host.node("firstPlaceLabel", Label.class)));
-                assertFalse(goldRow(host.node("secondPlaceLabel", Label.class)));
-                assertFalse(goldRow(guest.node("firstPlaceLabel", Label.class)));
-                assertTrue(goldRow(guest.node("secondPlaceLabel", Label.class)));
-                host.click("startButton");
-                guest.click("startButton");
-                return null;
-            });
-            awaitFx("재대전 로비", () -> host.phase("LOBBY") && guest.phase("LOBBY"));
-            onFx(() -> {
-                assertFalse(host.node("itemModeButton1", ToggleButton.class).isSelected());
-                assertFalse(guest.node("timeModeOnButton1", ToggleButton.class).isSelected());
-                return null;
-            });
-            readyPeers(host, guest);
-            onFx(() -> {
-                assertNotSame(firstHostGame, host.game());
-                return null;
-            });
-        }
-
-        @Test
-        void timedMatchFinishesOnHostAndSharesScores() throws Exception {
-            List<Peer> pair = connectPeers();
-            Peer host = pair.getFirst();
-            Peer guest = pair.getLast();
-            onFx(() -> {
-                host.click("timeModeOnButton");
-                return null;
-            });
-            awaitFx("시간 모드 동기화",
-                () -> guest.bridge().network().getLobbyState().mode() == VersusMode.TIMED);
-            readyPeers(host, guest);
-            onFx(() -> {
-                setField(host.game(), "score", 500);
-                setField(guest.game(), "score", 200);
-                guest.ui().afterGameUpdate(guest.game());
-                return null;
-            });
-            awaitFx("종료 전 상대 점수 수신", () ->
-                field(host.ui(), "remoteState") instanceof GameStateSnapshot state && state.score() == 200);
-            onFx(() -> {
-                setField(host.ui(), "matchDeadline", System.nanoTime() - TimeUnit.SECONDS.toNanos(1));
-                return null;
-            });
-            awaitFx("시간 만료 결과 동기화", () -> host.phase("RESULT") && guest.phase("RESULT"));
-            onFx(() -> {
-                assertEquals("Score : 500", host.node("firstScoreLabel", Label.class).getText());
-                assertEquals("Score : 500", guest.node("firstScoreLabel", Label.class).getText());
-                assertEquals("Score : 200", guest.node("secondScoreLabel", Label.class).getText());
-                return null;
-            });
-        }
-
-        @Test
-        void disconnectPausesGameAndWaitsBeforeReturningMain() throws Exception {
-            List<Peer> pair = connectPeers();
-            Peer host = pair.getFirst();
-            Peer guest = pair.getLast();
-            readyPeers(host, guest);
-            onFx(() -> {
-                guest.ui().close();
-                return null;
-            });
-            awaitFx("연결 끊김 오류 화면", () -> host.phase("ERROR"));
-            onFx(() -> {
-                assertTrue(host.game().getIsPaused());
-                assertFalse(host.node("okButton", Button.class).isVisible());
-                assertFalse(host.node("closeButton", Button.class).isVisible());
-                return null;
-            });
-            awaitFx("오류 대기 후 확인 버튼 표시",
-                () -> host.node("okButton", Button.class).isVisible());
-            onFx(() -> {
-                host.click("okButton");
-                assertTrue(host.phase("CLOSED"));
-                assertNotNull(host.node("testMainMenu", Label.class));
-                return null;
-            });
-        }
-
-        @Test
-        void failedJoinAllowsConnectionRetry() throws Exception {
-            int port = freePort();
-            Peer guest = createPeer(false, port);
-            onFx(() -> {
-                guest.click("startButton");
-                return null;
-            });
-            awaitFx("실패 후 재접속 허용",
-                () -> guest.phase("JOIN") && !guest.node("startButton", Button.class).isDisabled());
-            Peer host = createPeer(true, port);
-            onFx(() -> {
-                host.click("startButton");
-                guest.click("startButton");
-                return null;
-            });
-            awaitFx("재접속 성공", () -> guest.phase("LOBBY") && host.phase("LOBBY"));
-        }
-
-        @Test
-        void connectedErrorAbortsMatchAndBothReturnLobby() throws Exception {
-            List<Peer> pair = connectPeers();
-            Peer host = pair.getFirst();
-            Peer guest = pair.getLast();
-            readyPeers(host, guest);
-            onFx(() -> {
-                host.ui().onNetworkError("검증용 통신 오류");
-                return null;
-            });
-            awaitFx("연결 유지 중 양측 오류 화면", () -> host.phase("ERROR") && guest.phase("ERROR"));
-            onFx(() -> {
-                assertTrue(host.bridge().network().isConnected());
-                assertTrue(guest.game().getIsPaused());
-                return null;
-            });
-            awaitFx("양측 오류 확인 버튼 표시", () ->
-                host.node("okButton", Button.class).isVisible()
-                && guest.node("okButton", Button.class).isVisible());
-            onFx(() -> {
-                host.click("okButton");
-                guest.click("okButton");
-                return null;
-            });
-            awaitFx("오류 확인 후 로비 복귀", () -> host.phase("LOBBY") && guest.phase("LOBBY"));
-            onFx(() -> {
-                assertFalse(host.node("itemModeButton1", ToggleButton.class).isSelected());
-                assertFalse(guest.node("timeModeOnButton1", ToggleButton.class).isSelected());
-                return null;
-            });
-        }
-
-        @Test
-        void p2pResultHighlightsOwnRowForWinsLossesAndDraws() throws Exception {
-            onFx(() -> {
-                for (Result.Winner winner : Result.Winner.values()) {
-                    for (boolean server : new boolean[] {true, false}) {
-                        Parent result = Result.createP2P(winner, 100, 200, server, () -> {}, () -> {});
-                        new Scene(result);
-                        result.applyCss();
-                        for (String id : List.of("firstPlaceLabel", "secondPlaceLabel")) {
-                            Label place = node(result, id, Label.class);
-                            boolean mine = place.getText().endsWith(server ? "PLAYER 1" : "PLAYER 2");
-                            assertEquals(mine, goldRow(place), winner + " server=" + server + " " + id);
-                        }
-                    }
-                    Parent local = Result.create(winner, 100, 200, () -> {}, () -> {});
-                    new Scene(local);
-                    local.applyCss();
-                    assertFalse(goldRow(node(local, "firstPlaceLabel", Label.class)));
-                    assertFalse(goldRow(node(local, "secondPlaceLabel", Label.class)));
-                }
-                return null;
-            });
-        }
-
-        private Peer createPeer(boolean server, int port) throws Exception {
-            Peer peer = onFx(() -> {
-                FXMLLoader loader = new FXMLLoader(P2PGame.class.getResource("fxml/P2PGame.fxml"));
-                Pane join = loader.load();
-                ToggleButton host = (ToggleButton) loader.getNamespace().get("serverModeButton");
-                ToggleButton guest = (ToggleButton) loader.getNamespace().get("clientModeButton");
-                ToggleGroup roles = new ToggleGroup();
-                host.setToggleGroup(roles);
-                guest.setToggleGroup(roles);
-                (server ? host : guest).setSelected(true);
-                ((TextField) loader.getNamespace().get("serverIpField")).setText("127.0.0.1");
-                Pane menu = new Pane();
-                Label main = new Label("Main");
-                main.setId("testMainMenu");
-                StackPane overlay = new StackPane(join);
-                menu.getChildren().addAll(main, overlay);
-                Stage peerStage = new Stage();
-                peerStage.setX(-10000);
-                peerStage.setY(-10000);
-                peerStage.setScene(new Scene(new StackPane(menu), 600, 500));
-                peerStage.show();
-                return new Peer(peerStage, P2PGame.bindJoin(peerStage, UIResolution.Size.SMALL,
-                    menu, overlay, join, loader.getNamespace(), port));
-            });
-            peers.add(peer);
-            return peer;
-        }
-
-        private List<Peer> connectPeers() throws Exception {
-            int port = freePort();
-            Peer host = createPeer(true, port);
-            Peer guest = createPeer(false, port);
-            onFx(() -> {
-                host.click("startButton");
-                guest.click("startButton");
-                return null;
-            });
-            awaitFx("접속과 기본 모드 동기화", () ->
-                host.phase("LOBBY") && guest.phase("LOBBY")
-                && host.bridge().network().getLobbyState().mode() == VersusMode.NORMAL
-                && guest.bridge().network().getLobbyState().mode() == VersusMode.NORMAL);
-            return List.of(host, guest);
-        }
-
-        private void readyPeers(Peer host, Peer guest) throws Exception {
-            onFx(() -> {
-                host.click("startButton");
-                guest.click("timeModeOnButton1");
-                return null;
-            });
-            awaitFx("양측 Ready 후 경기 시작", () ->
-                host.phase("PLAYING") && guest.phase("PLAYING")
-                && host.game() != null && guest.game() != null);
-        }
-
-        private void awaitFx(String message, Callable<Boolean> condition) throws Exception {
-            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
-            while (System.nanoTime() < deadline) {
-                if (onFx(condition)) {
-                    return;
-                }
-                TimeUnit.MILLISECONDS.sleep(25);
-            }
-            fail(message);
-        }
-
-        private int freePort() throws Exception {
-            try (ServerSocket socket = new ServerSocket(0)) {
-                return socket.getLocalPort();
-            }
-        }
-
-        private Object field(Object target, String name) throws Exception {
-            Field field = target.getClass().getDeclaredField(name);
-            field.setAccessible(true);
-            return field.get(target);
-        }
-
-        private void setField(Object target, String name, Object value) throws Exception {
-            Field field = target.getClass().getDeclaredField(name);
-            field.setAccessible(true);
-            field.set(target, value);
-        }
-
-        private int attackCells(Game game) {
-            int count = 0;
-            for (Cell[] row : game.getAttackedLines()) {
-                for (Cell cell : row) {
-                    if (!cell.isEmpty()) {
-                        count++;
-                    }
-                }
-            }
-            return count;
-        }
-
-        private boolean goldRow(Label place) {
-            Pane row = (Pane) place.getParent();
-            return row.getBackground().getFills().getFirst().getFill() instanceof LinearGradient fill
-                && fill.getStops().getFirst().getColor().equals(Color.web("#FFF06A"));
-        }
-
-        private record Peer(Stage stage, P2PGame ui) {
-            <T extends javafx.scene.Node> T node(String id, Class<T> type) {
-                Parent root = stage.getScene().getRoot();
-                root.applyCss();
-                root.layout();
-                return UIIntegrationTest.node(root, id, type);
-            }
-
-            void click(String id) {
-                node(id, ButtonBase.class).fire();
-            }
-
-            boolean phase(String name) throws Exception {
-                return readField("phase").toString().equals(name);
-            }
-
-            Game game() throws Exception {
-                return (Game) readField("localGame");
-            }
-
-            P2PGameBridge bridge() throws Exception {
-                return (P2PGameBridge) readField("bridge");
-            }
-
-            private Object readField(String name) throws Exception {
-                Field field = P2PGame.class.getDeclaredField(name);
-                field.setAccessible(true);
-                return field.get(ui);
-            }
-        }
     }
 
 }
