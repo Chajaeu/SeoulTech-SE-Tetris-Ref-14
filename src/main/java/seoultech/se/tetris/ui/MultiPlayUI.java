@@ -27,7 +27,7 @@ import seoultech.se.tetris.infra.persistence.SettingsRepository;
 public final class MultiPlayUI extends PlayUI {
     // 임시로 넣어둔 로컬 Player1 키
     static final List<KeyCode> PLAYER_1_KEYS = List.of(
-        KeyCode.A, KeyCode.D, KeyCode.S, KeyCode.W, KeyCode.CONTROL);
+        KeyCode.A, KeyCode.D, KeyCode.S, KeyCode.W, KeyCode.Q, KeyCode.CONTROL);
     private static final Color ATTACK_COLOR = Color.web("#85909D");
 
     // 같은 클래스로 두 플레이어를 실행한다. 1P가 공용 화면과 경기 타이머를 관리한다.
@@ -75,7 +75,8 @@ public final class MultiPlayUI extends PlayUI {
         var settings = new SettingsRepository().loadSettings();
         List<KeyCode> keys = List.of(KeyCode.valueOf(settings.getKeyLeft()),
             KeyCode.valueOf(settings.getKeyRight()), KeyCode.valueOf(settings.getKeyDown()),
-            KeyCode.valueOf(settings.getKeyRotate()), KeyCode.valueOf(settings.getKeyDrop()));
+            KeyCode.valueOf(settings.getKeyRotate()), KeyCode.valueOf(settings.getKeyRotateCCW()),
+            KeyCode.valueOf(settings.getKeyDrop()));
         FXMLLoader loader = new FXMLLoader(MultiPlayUI.class.getResource("fxml/MultiPlayUI.fxml"));
         designRoot = loader.load();
         Map<String, Object> nodes = loader.getNamespace();
@@ -116,7 +117,7 @@ public final class MultiPlayUI extends PlayUI {
         List<KeyCode> firstKeys = List.of(
             KeyCode.valueOf(settings.getKeyLeft()), KeyCode.valueOf(settings.getKeyRight()),
             KeyCode.valueOf(settings.getKeyDown()), KeyCode.valueOf(settings.getKeyRotate()),
-            KeyCode.valueOf(settings.getKeyDrop()));
+            KeyCode.valueOf(settings.getKeyRotateCCW()), KeyCode.valueOf(settings.getKeyDrop()));
         pauseKey = KeyCode.valueOf(settings.getKeyPause());
 
         this.stage = stage;
@@ -185,7 +186,8 @@ public final class MultiPlayUI extends PlayUI {
         configurePlayer(battleGame,
             (Pane) nodes.get(prefix + "BoardPane"), (Pane) nodes.get(prefix + "NextPane"),
             (Pane) nodes.get(prefix + "ScorePane"), prefix + "ScoreValue", 24, colorblindMode);
-        bindGameKeys(keys.get(0), keys.get(1), keys.get(2), keys.get(3), keys.get(4));
+        bindGameKeys(keys.get(0), keys.get(1), keys.get(2), keys.get(3),
+            keys.get(4), keys.get(5));
     }
 
     private void startPlayer() {
