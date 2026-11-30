@@ -1,0 +1,53 @@
+name: Windows portable Tetris (double-click)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - 'feature/windows-*'
+    paths:
+      - '.github/workflows/windows-package.yml'
+      - 'scripts/package-windows.ps1'
+      - 'scripts/package-windows.bat'
+      - 'packaging/Team14Tetris.ico'
+      - 'src/main/**'
+      - 'build.gradle'
+      - 'settings.gradle'
+
+permissions:
+  contents: read
+
+jobs:
+  portable-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out this revision
+        uses: actions/checkout@v6
+
+      - name: Set up Windows JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build bundled Windows EXE
+        shell: pwsh
+        run: .\scripts\package-windows.ps1
+
+      - name: Verify portable launcher and runtime
+        shell: pwsh
+        run: |
+          if (!(Test-Path 'build/windows-app-image/Team14Tetris/Team14Tetris.exe')) { throw 'Launcher missing' }
+          if (!(Test-Path 'build/windows-app-image/Team14Tetris/runtime/bin/java.dll')) { throw 'Java runtime missing' }
+          if (!(Test-Path 'build/dist/Team14Tetris-Windows-x64.zip')) { throw 'Distribution ZIP missing' }
+
+      # GitHub creates one downloadable ZIP containing Team14Tetris.exe + app/ + runtime/.
+      # This is the final ZIP to pass to Windows users: unzip once, then double-click.
+      - name: Upload directly runnable Windows app (ZIP download)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Team14Tetris-Windows-DoubleClick
+          path: build/windows-app-image/Team14Tetris/
+          if-no-files-found: error
+          retention-days: 14

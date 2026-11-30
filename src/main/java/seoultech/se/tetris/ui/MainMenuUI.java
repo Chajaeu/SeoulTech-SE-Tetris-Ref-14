@@ -33,6 +33,7 @@ public class MainMenuUI {
         ObjectProperty<UIResolution.Size> currentResolution =
             new SimpleObjectProperty<>(resolution);
         StackPane screen = new StackPane(designRoot);
+        AudioUi.install(screen);
 
         Button normalGameButton = (Button) designRoot.lookup("#normalGameButton");
         Button localGameButton = (Button) designRoot.lookup("#localGameButton");
@@ -77,6 +78,7 @@ public class MainMenuUI {
         stage.setResizable(false);
         applyResolution(stage, designRoot, screen, resolution);
         stage.show();
+        AudioManager.playMenu();
     }
 
     static void openGameSetup(Stage stage, Pane designRoot,

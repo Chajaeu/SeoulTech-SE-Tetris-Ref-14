@@ -15,5 +15,10 @@ public class MainMenuPreview {
         public void start(Stage stage) throws Exception {
             MainMenuUI.show(stage, UIResolution.loadSavedSize());
         }
+
+        @Override
+        public void stop() {
+            AudioManager.shutdown();
+        }
     }
 }
