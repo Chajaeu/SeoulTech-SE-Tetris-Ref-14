@@ -18,42 +18,49 @@
 
             <children>
 
-                <HBox alignment="CENTER_LEFT" prefHeight="52.0" prefWidth="424.0" style="-fx-background-color: linear-gradient(to bottom, #F7FBFF 0%, #DCEAF5 55%, #B8CBDD 100%); -fx-border-color: #173765; -fx-border-width: 0 0 1 0; -fx-padding: 0 18 0 18;">
+                <HBox alignment="CENTER_LEFT" prefHeight="44.0" prefWidth="424.0" style="-fx-background-color: linear-gradient(to bottom, #F7FBFF 0%, #DCEAF5 55%, #B8CBDD 100%); -fx-border-color: #173765; -fx-border-width: 0 0 1 0; -fx-padding: 0 18 0 18;">
                     <children>
                         <Label prefWidth="255.0" style="-fx-font-family: 'Arial Black'; -fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #10204A;" text="MOVE LEFT" />
                         <Button fx:id="leftKeyButton" mnemonicParsing="false" prefHeight="34.0" prefWidth="130.0" style="-fx-background-color: rgba(255,255,255,0.70); -fx-text-fill: #10204A; -fx-font-family: 'Arial Black'; -fx-font-size: 14; -fx-font-weight: bold; -fx-border-color: #173765; -fx-border-width: 2; -fx-border-radius: 5; -fx-background-radius: 5;" text="LEFT" />
                     </children>
                 </HBox>
 
-                <HBox alignment="CENTER_LEFT" prefHeight="52.0" prefWidth="424.0" style="-fx-background-color: linear-gradient(to bottom, #F7FBFF 0%, #DCEAF5 55%, #B8CBDD 100%); -fx-border-color: #173765; -fx-border-width: 0 0 1 0; -fx-padding: 0 18 0 18;">
+                <HBox alignment="CENTER_LEFT" prefHeight="44.0" prefWidth="424.0" style="-fx-background-color: linear-gradient(to bottom, #F7FBFF 0%, #DCEAF5 55%, #B8CBDD 100%); -fx-border-color: #173765; -fx-border-width: 0 0 1 0; -fx-padding: 0 18 0 18;">
                     <children>
                         <Label prefWidth="255.0" style="-fx-font-family: 'Arial Black'; -fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #10204A;" text="MOVE RIGHT" />
                         <Button fx:id="rightKeyButton" mnemonicParsing="false" prefHeight="34.0" prefWidth="130.0" style="-fx-background-color: rgba(255,255,255,0.70); -fx-text-fill: #10204A; -fx-font-family: 'Arial Black'; -fx-font-size: 14; -fx-font-weight: bold; -fx-border-color: #173765; -fx-border-width: 2; -fx-border-radius: 5; -fx-background-radius: 5;" text="RIGHT" />
                     </children>
                 </HBox>
 
-                <HBox alignment="CENTER_LEFT" prefHeight="52.0" prefWidth="424.0" style="-fx-background-color: linear-gradient(to bottom, #F7FBFF 0%, #DCEAF5 55%, #B8CBDD 100%); -fx-border-color: #173765; -fx-border-width: 0 0 1 0; -fx-padding: 0 18 0 18;">
+                <HBox alignment="CENTER_LEFT" prefHeight="44.0" prefWidth="424.0" style="-fx-background-color: linear-gradient(to bottom, #F7FBFF 0%, #DCEAF5 55%, #B8CBDD 100%); -fx-border-color: #173765; -fx-border-width: 0 0 1 0; -fx-padding: 0 18 0 18;">
                     <children>
                         <Label prefWidth="255.0" style="-fx-font-family: 'Arial Black'; -fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #10204A;" text="SOFT DROP" />
                         <Button fx:id="downKeyButton" mnemonicParsing="false" prefHeight="34.0" prefWidth="130.0" style="-fx-background-color: rgba(255,255,255,0.70); -fx-text-fill: #10204A; -fx-font-family: 'Arial Black'; -fx-font-size: 14; -fx-font-weight: bold; -fx-border-color: #173765; -fx-border-width: 2; -fx-border-radius: 5; -fx-background-radius: 5;" text="DOWN" />
                     </children>
                 </HBox>
 
-                <HBox alignment="CENTER_LEFT" prefHeight="52.0" prefWidth="424.0" style="-fx-background-color: linear-gradient(to bottom, #F7FBFF 0%, #DCEAF5 55%, #B8CBDD 100%); -fx-border-color: #173765; -fx-border-width: 0 0 1 0; -fx-padding: 0 18 0 18;">
+                <HBox alignment="CENTER_LEFT" prefHeight="44.0" prefWidth="424.0" style="-fx-background-color: linear-gradient(to bottom, #F7FBFF 0%, #DCEAF5 55%, #B8CBDD 100%); -fx-border-color: #173765; -fx-border-width: 0 0 1 0; -fx-padding: 0 18 0 18;">
                     <children>
-                        <Label prefWidth="255.0" style="-fx-font-family: 'Arial Black'; -fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #10204A;" text="ROTATE" />
+                        <Label prefWidth="255.0" style="-fx-font-family: 'Arial Black'; -fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #10204A;" text="ROTATE CW" />
                         <Button fx:id="rotateKeyButton" mnemonicParsing="false" prefHeight="34.0" prefWidth="130.0" style="-fx-background-color: rgba(255,255,255,0.70); -fx-text-fill: #10204A; -fx-font-family: 'Arial Black'; -fx-font-size: 14; -fx-font-weight: bold; -fx-border-color: #173765; -fx-border-width: 2; -fx-border-radius: 5; -fx-background-radius: 5;" text="UP" />
                     </children>
                 </HBox>
 
-                <HBox alignment="CENTER_LEFT" prefHeight="52.0" prefWidth="424.0" style="-fx-background-color: linear-gradient(to bottom, #F7FBFF 0%, #DCEAF5 55%, #B8CBDD 100%); -fx-border-color: #173765; -fx-border-width: 0 0 1 0; -fx-padding: 0 18 0 18;">
+                <HBox alignment="CENTER_LEFT" prefHeight="44.0" prefWidth="424.0" style="-fx-background-color: linear-gradient(to bottom, #F7FBFF 0%, #DCEAF5 55%, #B8CBDD 100%); -fx-border-color: #173765; -fx-border-width: 0 0 1 0; -fx-padding: 0 18 0 18;">
+                    <children>
+                        <Label prefWidth="255.0" style="-fx-font-family: 'Arial Black'; -fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #10204A;" text="ROTATE CCW" />
+                        <Button fx:id="rotateCcwKeyButton" mnemonicParsing="false" prefHeight="34.0" prefWidth="130.0" style="-fx-background-color: rgba(255,255,255,0.70); -fx-text-fill: #10204A; -fx-font-family: 'Arial Black'; -fx-font-size: 14; -fx-font-weight: bold; -fx-border-color: #173765; -fx-border-width: 2; -fx-border-radius: 5; -fx-background-radius: 5;" text="Z" />
+                    </children>
+                </HBox>
+
+                <HBox alignment="CENTER_LEFT" prefHeight="44.0" prefWidth="424.0" style="-fx-background-color: linear-gradient(to bottom, #F7FBFF 0%, #DCEAF5 55%, #B8CBDD 100%); -fx-border-color: #173765; -fx-border-width: 0 0 1 0; -fx-padding: 0 18 0 18;">
                     <children>
                         <Label prefWidth="255.0" style="-fx-font-family: 'Arial Black'; -fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #10204A;" text="HARD DROP" />
                         <Button fx:id="dropKeyButton" mnemonicParsing="false" prefHeight="34.0" prefWidth="130.0" style="-fx-background-color: rgba(255,255,255,0.70); -fx-text-fill: #10204A; -fx-font-family: 'Arial Black'; -fx-font-size: 14; -fx-font-weight: bold; -fx-border-color: #173765; -fx-border-width: 2; -fx-border-radius: 5; -fx-background-radius: 5;" text="SPACE" />
                     </children>
                 </HBox>
 
-                <HBox alignment="CENTER_LEFT" prefHeight="52.0" prefWidth="424.0" style="-fx-background-color: linear-gradient(to bottom, #F7FBFF 0%, #DCEAF5 55%, #B8CBDD 100%); -fx-padding: 0 18 0 18;">
+                <HBox alignment="CENTER_LEFT" prefHeight="44.0" prefWidth="424.0" style="-fx-background-color: linear-gradient(to bottom, #F7FBFF 0%, #DCEAF5 55%, #B8CBDD 100%); -fx-padding: 0 18 0 18;">
                     <children>
                         <Label prefWidth="255.0" style="-fx-font-family: 'Arial Black'; -fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #10204A;" text="PAUSE" />
                         <Button fx:id="pauseKeyButton" mnemonicParsing="false" prefHeight="34.0" prefWidth="130.0" style="-fx-background-color: rgba(255,255,255,0.70); -fx-text-fill: #10204A; -fx-font-family: 'Arial Black'; -fx-font-size: 14; -fx-font-weight: bold; -fx-border-color: #173765; -fx-border-width: 2; -fx-border-radius: 5; -fx-background-radius: 5;" text="P" />
