@@ -31,6 +31,7 @@ class SettingsRepositoryTest {
         assertEquals(Difficulty.NORMAL, settings.getDifficulty());
         assertEquals("LEFT", settings.getKeyLeft());
         assertEquals("SPACE", settings.getKeyDrop());
+        assertEquals("Z", settings.getKeyRotateCCW());
         assertFalse(settings.isColorblindMode());
     }
 
@@ -45,6 +46,7 @@ class SettingsRepositoryTest {
         settings.setDifficulty(Difficulty.HARD);
         settings.setKeyLeft("A");
         settings.setKeyPause("Q");
+        settings.setKeyRotateCCW("X");
         settings.setColorblindMode(true);
 
         assertTrue(repo.saveSettings(settings));
@@ -56,6 +58,7 @@ class SettingsRepositoryTest {
         assertEquals(Difficulty.HARD, loaded.getDifficulty());
         assertEquals("A", loaded.getKeyLeft());
         assertEquals("Q", loaded.getKeyPause());
+        assertEquals("X", loaded.getKeyRotateCCW());
         assertTrue(loaded.isColorblindMode());
     }
 
@@ -180,6 +183,7 @@ class SettingsRepositoryTest {
         assertEquals(DisplaySize.SMALL, loaded.getDisplaySize());
         assertEquals("LEFT", loaded.getKeyLeft());
         assertEquals("P", loaded.getKeyPause());
+        assertEquals("Z", loaded.getKeyRotateCCW());
         assertEquals(Difficulty.NORMAL, loaded.getDifficulty());
         assertTrue(loaded.isColorblindMode());
     }
@@ -207,6 +211,43 @@ class SettingsRepositoryTest {
         assertEquals(
                 Difficulty.NORMAL,
                 repo.loadSettings().getDifficulty());
+    }
+
+    @Test
+    void rejectDuplicateOrInvalidCounterclockwiseKey() {
+        SettingsRepository repo = new SettingsRepository(tempDir);
+        SettingsDTO settings = SettingsDTO.defaults();
+        settings.setKeyRotateCCW("UP");
+        assertFalse(settings.isValid());
+        assertFalse(repo.saveSettings(settings));
+
+        settings.setKeyRotateCCW("NOT_A_KEY");
+        assertFalse(repo.saveSettings(settings));
+
+        settings.setKeyRotateCCW("X");
+        assertTrue(repo.saveSettings(settings));
+        assertEquals("X", repo.loadSettings().getKeyRotateCCW());
+    }
+
+    @Test
+    void legacySettingsWithoutCcwPreserveOtherKeyBindings() throws IOException {
+        SettingsRepository repo = new SettingsRepository(tempDir);
+        SettingsDTO original = SettingsDTO.defaults();
+        original.setKeyLeft("Z");
+        original.setKeyRotateCCW("X");
+        assertTrue(repo.saveSettings(original));
+        Properties props = new Properties();
+        try (var input = Files.newInputStream(repo.getSettingsFile())) {
+            props.load(input);
+        }
+        props.remove("keyRotateCCW");
+        try (var output = Files.newOutputStream(repo.getSettingsFile())) {
+            props.store(output, "Legacy settings");
+        }
+        SettingsDTO loaded = repo.loadSettings();
+        assertEquals("Z", loaded.getKeyLeft());
+        assertEquals("X", loaded.getKeyRotateCCW());
+        assertTrue(loaded.isValid());
     }
 
     // null 설정값 저장 방지

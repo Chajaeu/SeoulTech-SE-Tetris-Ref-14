@@ -14,6 +14,7 @@ public class SettingsDTO {
     private String keyRight = "RIGHT";
     private String keyDown = "DOWN";
     private String keyRotate = "UP";
+    private String keyRotateCCW = "Z";
     private String keyDrop = "SPACE";
     private String keyPause = "P";
 
@@ -35,7 +36,7 @@ public class SettingsDTO {
 
         String[] keys = {
             keyLeft, keyRight, keyDown,
-            keyRotate, keyDrop, keyPause
+            keyRotate, keyRotateCCW, keyDrop, keyPause
         };
 
         Set<String> usedKeys = new HashSet<>();
@@ -116,6 +117,15 @@ public class SettingsDTO {
 
     public void setKeyRotate(String keyRotate) {
         this.keyRotate = keyRotate;
+    }
+
+    // 반시계 회전 (JavaFX KeyCode 이름)
+    public String getKeyRotateCCW() {
+        return keyRotateCCW;
+    }
+
+    public void setKeyRotateCCW(String keyRotateCCW) {
+        this.keyRotateCCW = keyRotateCCW;
     }
 
     // 즉시 낙하
