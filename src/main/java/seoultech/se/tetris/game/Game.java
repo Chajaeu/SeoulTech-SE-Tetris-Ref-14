@@ -409,6 +409,30 @@ public class Game {
         }
     }
 
+    public void rotateCCW() {
+    if (!checkCanOperate() || currentMino == null || currentMino.getItemType() == Mino.WEIGHT) return;
+
+    Cell[][] rotated = currentMino.createRotatedCCW();
+    int nextState = (currentMino.getRotationState() + 3) % 4;
+
+    // 예: 0 → 3 역회전은 3 → 0 시계방향 보정표를 사용한다.
+    int[][] kicks = switch (rotated.length) {
+        case 3 -> JLSTZ_CW_KICKS[nextState];
+        case 4 -> I_CW_KICKS[nextState];
+        default -> IN_PLACE;
+    };
+
+    for (int[] kick : kicks) {
+        int row = currentMino.getRow() - kick[0];
+        int col = currentMino.getCol() - kick[1];
+
+        if (board.canPlace(rotated, row, col)) {
+            currentMino.applyRotationCCW(rotated, row, col);
+            return;
+        }
+    }
+}
+
     
     private int[] searchDeleteCells() {
         deleteWaitingCells = new boolean[ROWS][COLS];
