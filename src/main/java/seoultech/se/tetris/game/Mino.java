@@ -186,6 +186,24 @@ public class Mino {
         rotationState = (rotationState + 1) % 4;
     }
 
+    public Cell[][] createRotatedCCW() {
+        int size = getSize();
+        Cell[][] rotated = new Cell[size][size];
+        for (int r = 0; r < size; r++) {
+            for (int c = 0; c < size; c++) {
+                rotated[size - 1 - c][r] = shape[r][c];
+            }
+        }
+        return rotated;
+    }
+
+    void applyRotationCCW(Cell[][] rotated, int row, int col) {
+        shape = rotated;
+        this.row = row;
+        this.col = col;
+        rotationState = (rotationState + 3) % 4;
+    }
+
     public void setShape(Cell[][] shape) {
         this.shape = shape;
     }
