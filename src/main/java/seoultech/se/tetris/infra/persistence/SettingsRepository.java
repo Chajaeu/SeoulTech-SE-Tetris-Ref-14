@@ -130,6 +130,7 @@ public class SettingsRepository {
         props.setProperty("keyRight", settings.getKeyRight());
         props.setProperty("keyDown", settings.getKeyDown());
         props.setProperty("keyRotate", settings.getKeyRotate());
+        props.setProperty("keyRotateCCW", settings.getKeyRotateCCW());
         props.setProperty("keyDrop", settings.getKeyDrop());
         props.setProperty("keyPause", settings.getKeyPause());
 
@@ -167,6 +168,15 @@ public class SettingsRepository {
         settings.setKeyRotate(
                 parseKey(required(props, "keyRotate")));
 
+        // 구버전 설정에는 반시계 회전 항목이 없다. 이미 Z가 사용 중이면
+        // 기존 사용자 키를 보존하기 위해 다른 빈 키를 기본값으로 고른다.
+        String ccwKey = props.getProperty("keyRotateCCW");
+        if (ccwKey == null) {
+            settings.setKeyRotateCCW(freeLegacyCcwKey(props));
+        } else {
+            settings.setKeyRotateCCW(parseKey(ccwKey.trim()));
+        }
+
         settings.setKeyDrop(
                 parseKey(required(props, "keyDrop")));
 
@@ -184,6 +194,19 @@ public class SettingsRepository {
                 Boolean.parseBoolean(colorblind));
 
         return settings;
+    }
+
+    // 구버전 설정에 Z가 다른 동작으로 배정돼 있어도 설정 전체를 초기화하지 않는다.
+    private static String freeLegacyCcwKey(Properties props) {
+        java.util.Set<String> used = new java.util.HashSet<>();
+        for (String name : new String[] {
+                "keyLeft", "keyRight", "keyDown", "keyRotate", "keyDrop", "keyPause"}) {
+            used.add(parseKey(required(props, name)));
+        }
+        for (String candidate : new String[] {"Z", "X", "C", "V", "B", "N", "M", "Q", "R", "F12"}) {
+            if (!used.contains(candidate)) return candidate;
+        }
+        throw new IllegalArgumentException("No free key for counterclockwise rotation");
     }
 
     // 기존 Swing 정수형 키 코드를 문자열 키로 변환
