@@ -268,17 +268,14 @@ public class Game {
     }
 
     private boolean checkWeightContact() {
-    if (currentMino.getItemType() != Mino.WEIGHT) return false;
+        if (currentMino.getItemType() != Mino.WEIGHT) return false;
 
-    if (!board.canPlace(
-            currentMino,
-            currentMino.getRow() + 1,
-            currentMino.getCol())) {
-        currentMino.setContacted();
+        if (!board.canPlace(currentMino, currentMino.getRow() + 1, currentMino.getCol())) {
+            currentMino.setContacted();
+        }
+
+        return currentMino.getContacted();
     }
-
-    return currentMino.getContacted();
-}
 
     // softdrop(수동낙하)
     public void moveDown() {    
@@ -410,28 +407,28 @@ public class Game {
     }
 
     public void rotateCCW() {
-    if (!checkCanOperate() || currentMino == null || currentMino.getItemType() == Mino.WEIGHT) return;
+        if (!checkCanOperate() || currentMino == null || currentMino.getItemType() == Mino.WEIGHT) return;
 
-    Cell[][] rotated = currentMino.createRotatedCCW();
-    int nextState = (currentMino.getRotationState() + 3) % 4;
+        Cell[][] rotated = currentMino.createRotatedCCW();
+        int nextState = (currentMino.getRotationState() + 3) % 4;
 
-    // 예: 0 → 3 역회전은 3 → 0 시계방향 보정표를 사용한다.
-    int[][] kicks = switch (rotated.length) {
-        case 3 -> JLSTZ_CW_KICKS[nextState];
-        case 4 -> I_CW_KICKS[nextState];
-        default -> IN_PLACE;
-    };
+        // ex) 0 → 3 역회전은 3 → 0 시계방향 보정표를 사용
+        int[][] kicks = switch (rotated.length) {
+            case 3 -> JLSTZ_CW_KICKS[nextState];
+            case 4 -> I_CW_KICKS[nextState];
+            default -> IN_PLACE;
+        };
 
-    for (int[] kick : kicks) {
-        int row = currentMino.getRow() - kick[0];
-        int col = currentMino.getCol() - kick[1];
+        for (int[] kick : kicks) {
+            int row = currentMino.getRow() - kick[0];
+            int col = currentMino.getCol() - kick[1];
 
-        if (board.canPlace(rotated, row, col)) {
-            currentMino.applyRotationCCW(rotated, row, col);
-            return;
+            if (board.canPlace(rotated, row, col)) {
+                currentMino.applyRotationCCW(rotated, row, col);
+                return;
+            }
         }
     }
-}
 
     
     private int[] searchDeleteCells() {
