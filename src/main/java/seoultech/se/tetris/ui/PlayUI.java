@@ -115,6 +115,7 @@ public class PlayUI {
             return;
         }
 
+        AudioUi.install(designRoot);
         Scene scene = new Scene(root, boardWidth, boardHeight);
         setupKeyboard(scene);
         setupCleanup(stage, scene);
@@ -125,6 +126,7 @@ public class PlayUI {
         stage.show();
         designRoot.applyCss();
         designRoot.layout();
+        AudioManager.playBattle();
         startGameLoop(game.getTickInterval());
         refreshGameView();
         designRoot.requestFocus();
@@ -468,7 +470,7 @@ public class PlayUI {
 
     protected void beforeGameUpdate() {}
 
-    protected void afterLinesCleared() {}
+    protected void afterLinesCleared() { AudioManager.playClear(); }
 
     // P2P 오류 화면으로 전환할 때 삭제 애니메이션도 함께 멈춘다.
     protected final void pauseGameUpdates() {

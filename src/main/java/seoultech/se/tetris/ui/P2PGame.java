@@ -198,6 +198,7 @@ public final class P2PGame implements AutoCloseable {
         lobby.updateState(connected, serverReady, clientReady, itemMode, timeMode);
         showPopup(menuRoot, lobby.getRoot());
         stage.setScene(menuScene); stage.sizeToScene(); phase = Phase.LOBBY;
+        AudioManager.playMenu();
     }
     private void requestReady(boolean ready) {
         if (!connected || phase != Phase.LOBBY) return;
@@ -247,10 +248,10 @@ public final class P2PGame implements AutoCloseable {
         if (phase != Phase.PLAYING) return;
         infra.afterGameUpdate(game);
     }
-    void afterLinesCleared(Game game) {
-        if (phase != Phase.PLAYING) return;
-        // Consumes the Core attack buffer exactly once after deleteCells().
-        infra.afterLinesCleared(game);
+    boolean afterLinesCleared(Game game) {
+        if (phase != Phase.PLAYING) return false;
+        // The attack buffer is consumed exactly once by Infra, not by the UI.
+        return infra.afterLinesCleared(game) > 0;
     }
     void onLocalGameOver(Game game) {
         infra.onLocalGameOver(game);
@@ -305,6 +306,7 @@ public final class P2PGame implements AutoCloseable {
     }
     private void returnToMain() {
         close(); stage.setScene(menuScene); stage.sizeToScene();
+        AudioManager.playMenu();
     }
     private void dispatch(UiAction action) {
         Runnable task = () -> {

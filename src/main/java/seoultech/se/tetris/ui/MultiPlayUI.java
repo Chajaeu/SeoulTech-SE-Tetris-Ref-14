@@ -47,6 +47,8 @@ public final class MultiPlayUI extends PlayUI {
     private boolean networkPaused;
     private boolean viewDisposed;
     private boolean localGameOverReported;
+    private BattleEffects battleEffects;
+    private BattleEffectTracker battleEffectTracker;
     private Pane opponentBoardPane;
     private Pane opponentNextPane;
     private Pane opponentStatusPane;
@@ -100,10 +102,13 @@ public final class MultiPlayUI extends PlayUI {
         double scale = Math.min(resolution.getWidth() / designRoot.getPrefWidth(),
             resolution.getHeight() / designRoot.getPrefHeight());
         designRoot.setScaleX(scale); designRoot.setScaleY(scale); designRoot.setFocusTraversable(true);
-        Scene scene = new Scene(new StackPane(designRoot), resolution.getWidth(), resolution.getHeight());
+        StackPane screen = new StackPane(designRoot);
+        AudioUi.install(screen);
+        Scene scene = new Scene(screen, resolution.getWidth(), resolution.getHeight());
         setupKeyboard(scene, keys);
         stage.setScene(scene); stage.setResizable(false); stage.sizeToScene(); setupCleanup(stage, scene);
         stage.show(); scene.getRoot().applyCss(); scene.getRoot().layout(); designRoot.requestFocus();
+        AudioManager.playBattle();
         startPlayer();
         // P2P의 남은 시간은 외부 확정 값으로 갱신한다. 로컬 타이머를 따로 시작하지 않는다.
     }
@@ -136,7 +141,9 @@ public final class MultiPlayUI extends PlayUI {
         designRoot.setScaleY(scale);
         designRoot.setFocusTraversable(true);
 
-        Scene scene = new Scene(new StackPane(designRoot), resolution.getWidth(), resolution.getHeight());
+        StackPane screen = new StackPane(designRoot);
+        AudioUi.install(screen);
+        Scene scene = new Scene(screen, resolution.getWidth(), resolution.getHeight());
         setupKeyboard(scene, firstKeys);
         stage.setScene(scene);
         stage.setResizable(false);
@@ -147,6 +154,7 @@ public final class MultiPlayUI extends PlayUI {
         scene.getRoot().layout();
         designRoot.requestFocus();
 
+        AudioManager.playBattle();
         startPlayer();
         if (!finished) {
             opponent.startPlayer();
@@ -180,10 +188,13 @@ public final class MultiPlayUI extends PlayUI {
             List<KeyCode> keys, boolean colorblindMode) {
         battleGame = new Game(Game.NORMAL, host.itemMode, true);
         statusPane = (Pane) nodes.get(prefix + "StatusPane");
+        Pane boardPane = (Pane) nodes.get(prefix + "BoardPane");
         configurePlayer(battleGame,
-            (Pane) nodes.get(prefix + "BoardPane"), (Pane) nodes.get(prefix + "NextPane"),
+            boardPane, (Pane) nodes.get(prefix + "NextPane"),
             (Pane) nodes.get(prefix + "ScorePane"), prefix + "ScoreValue", 24, colorblindMode);
         bindGameKeys(keys.get(0), keys.get(1), keys.get(2), keys.get(3), keys.get(4));
+        battleEffectTracker = new BattleEffectTracker(battleGame.getLines());
+        battleEffects = new BattleEffects(host.designRoot, boardPane);
     }
 
     private void startPlayer() {
@@ -222,7 +233,22 @@ public final class MultiPlayUI extends PlayUI {
 
     @Override
     protected void beforeGameUpdate() {
-        if (p2pMode) p2pGame.beforeGameUpdate(battleGame);
+        if (p2pMode) {
+            int before = pendingRowCount(battleGame.getAttackedLines());
+            p2pGame.beforeGameUpdate(battleGame);
+            int received = pendingRowCount(battleGame.getAttackedLines()) - before;
+            if (received > 0 && battleEffects != null) battleEffects.showIncoming(received);
+        }
+    }
+
+    private static int pendingRowCount(Cell[][] pending) {
+        int count = 0;
+        for (Cell[] row : pending) {
+            for (Cell cell : row) {
+                if (!cell.isEmpty()) { count++; break; }
+            }
+        }
+        return count;
     }
 
     private void refreshAttackStatus() {
@@ -243,16 +269,24 @@ public final class MultiPlayUI extends PlayUI {
 
     @Override
     protected void afterLinesCleared() {
+        // Core has already run deleteCells(); observe, but never modify, its rules.
+        int cleared = battleEffectTracker.consumeClearedLines(battleGame.getLines());
+        if (cleared > 0 && battleEffects != null) {
+            battleEffects.showClear(cleared, battleGame.getCombo());
+        }
         if (p2pMode) {
-            p2pGame.afterLinesCleared(battleGame);
+            // The coordinator consumes the attack once and reports whether a
+            // packet was queued. We must never call game.attack() a second time.
+            boolean sent = p2pGame.afterLinesCleared(battleGame);
+            if (sent && battleEffects != null) battleEffects.showAttackSent(0);
             return;
         }
-        if (battleGame.getIsGameover()) {
-            return;
-        }
+        if (battleGame.getIsGameover()) return;
         boolean[][] attack = battleGame.attack();
         if (attack.length > 0) {
+            if (battleEffects != null) battleEffects.showAttackSent(attack.length);
             opponent.battleGame.attacked(attack);
+            if (opponent.battleEffects != null) opponent.battleEffects.showIncoming(attack.length);
             opponent.refreshAttackStatus();
         }
     }
@@ -331,6 +365,10 @@ public final class MultiPlayUI extends PlayUI {
     protected void disposeGame() {
         if (viewDisposed) return;
         viewDisposed = true;
+        if (battleEffects != null) {
+            battleEffects.close();
+            battleEffects = null;
+        }
         super.disposeGame();
         if (host == this) {
             if (opponent != null) opponent.disposeGame();
