@@ -79,7 +79,7 @@ public class MainMenuUI {
         stage.show();
     }
 
-    private static void openGameSetup(Stage stage, Pane designRoot,
+    static void openGameSetup(Stage stage, Pane designRoot,
             UIResolution.Size resolution, String fxml) {
         if (hasPopup(designRoot)) return;
         try {

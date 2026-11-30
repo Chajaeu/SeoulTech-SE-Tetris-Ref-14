@@ -18,26 +18,8 @@
             <GaussianBlur />
          </effect>
       </ImageView>
-      <Pane fx:id="player2BoardPane" layoutX="682.0" layoutY="96.0" prefHeight="600.0" prefWidth="300.0" style="-fx-background-color: rgba(5, 10, 18, 1); -fx-border-color: rgba(255,255,255,0.8); -fx-border-width: 5px; -fx-border-radius: 8px; -fx-background-radius: 10;" />
-      <Label fx:id="timerLabel" visible="false" managed="false" alignment="CENTER" layoutX="571.0" layoutY="14.0" prefHeight="59.0" prefWidth="138.0" style="-fx-font-family: &quot;Arial Black&quot;; -fx-font-size: 40; -fx-text-fill: white;" text="00:00" textAlignment="CENTER" />
-      <VBox layoutX="1043.0" layoutY="96.0" prefHeight="600.0" prefWidth="180.0" spacing="25.0">
-         <children>
-            <VBox alignment="TOP_CENTER" prefHeight="161.0" prefWidth="17.0" style="-fx-background-color: rgba(15, 25, 40, 0.9); -fx-border-color: rgba(255,255,255,0.8); -fx-border-radius: 8px; -fx-background-radius: 10px; -fx-border-width: 5px; -fx-padding: 10px;">
-               <children>
-                  <Label alignment="CENTER" prefHeight="27.0" prefWidth="275.0" style="-fx-font-family: &quot;Arial Black&quot;; -fx-font-size: 18px; -fx-text-fill: white;" text="NEXT" textAlignment="CENTER" />
-                  <Pane fx:id="player2NextPane" prefHeight="144.0" prefWidth="194.0" style="-fx-background-color: transparent; -fx-background-radius: 5px;" />
-               </children>
-            </VBox>
-            <VBox alignment="TOP_CENTER" prefHeight="129.0" prefWidth="200.0" style="-fx-background-color: rgba(15, 25, 40, 0.9); -fx-border-color: rgba(255,255,255,0.8); -fx-border-width: 5; -fx-border-radius: 8; -fx-background-radius: 10; -fx-padding: 10;">
-               <children>
-                  <Label fx:id="player2ScoreTitleLabel" alignment="CENTER" prefHeight="27.0" prefWidth="266.0" style="-fx-font-family: &quot;Arial Black&quot;; -fx-text-fill: white; -fx-font-size: 18px;" text="Player2 SCORE" />
-                  <Pane fx:id="player2ScorePane" prefHeight="200.0" prefWidth="200.0" />
-               </children>
-            </VBox>
-            <Pane fx:id="player2StatusPane" prefHeight="360.0" prefWidth="188.0" style="-fx-background-color: rgba(5, 10, 18, 1); -fx-border-color: rgba(255,255,255,0.8); -fx-border-width: 5px; -fx-border-radius: 8px; -fx-background-radius: 10;" />
-         </children>
-      </VBox>
       <Pane fx:id="player1BoardPane" layoutX="64.0" layoutY="96.0" prefHeight="600.0" prefWidth="300.0" style="-fx-background-color: rgba(5, 10, 18, 1); -fx-border-color: rgba(255,255,255,0.8); -fx-border-width: 5px; -fx-border-radius: 8px; -fx-background-radius: 10;" />
+      <Label fx:id="timerLabel" visible="false" managed="false" alignment="CENTER" layoutX="571.0" layoutY="14.0" prefHeight="59.0" prefWidth="138.0" style="-fx-font-family: &quot;Arial Black&quot;; -fx-font-size: 40; -fx-text-fill: white;" text="00:00" textAlignment="CENTER" />
       <VBox layoutX="425.0" layoutY="96.0" prefHeight="600.0" prefWidth="180.0" spacing="25.0">
          <children>
             <VBox alignment="TOP_CENTER" prefHeight="161.0" prefWidth="17.0" style="-fx-background-color: rgba(15, 25, 40, 0.9); -fx-border-color: rgba(255,255,255,0.8); -fx-border-radius: 8px; -fx-background-radius: 10px; -fx-border-width: 5px; -fx-padding: 10px;">
@@ -53,6 +35,24 @@
                </children>
             </VBox>
             <Pane fx:id="player1StatusPane" prefHeight="360.0" prefWidth="188.0" style="-fx-background-color: rgba(5, 10, 18, 1); -fx-border-color: rgba(255,255,255,0.8); -fx-border-width: 5px; -fx-border-radius: 8px; -fx-background-radius: 10;" />
+         </children>
+      </VBox>
+      <Pane fx:id="player2BoardPane" layoutX="682.0" layoutY="96.0" prefHeight="600.0" prefWidth="300.0" style="-fx-background-color: rgba(5, 10, 18, 1); -fx-border-color: rgba(255,255,255,0.8); -fx-border-width: 5px; -fx-border-radius: 8px; -fx-background-radius: 10;" />
+      <VBox layoutX="1043.0" layoutY="96.0" prefHeight="600.0" prefWidth="180.0" spacing="25.0">
+         <children>
+            <VBox alignment="TOP_CENTER" prefHeight="161.0" prefWidth="17.0" style="-fx-background-color: rgba(15, 25, 40, 0.9); -fx-border-color: rgba(255,255,255,0.8); -fx-border-radius: 8px; -fx-background-radius: 10px; -fx-border-width: 5px; -fx-padding: 10px;">
+               <children>
+                  <Label alignment="CENTER" prefHeight="27.0" prefWidth="275.0" style="-fx-font-family: &quot;Arial Black&quot;; -fx-font-size: 18px; -fx-text-fill: white;" text="NEXT" textAlignment="CENTER" />
+                  <Pane fx:id="player2NextPane" prefHeight="144.0" prefWidth="194.0" style="-fx-background-color: transparent; -fx-background-radius: 5px;" />
+               </children>
+            </VBox>
+            <VBox alignment="TOP_CENTER" prefHeight="129.0" prefWidth="200.0" style="-fx-background-color: rgba(15, 25, 40, 0.9); -fx-border-color: rgba(255,255,255,0.8); -fx-border-width: 5; -fx-border-radius: 8; -fx-background-radius: 10; -fx-padding: 10;">
+               <children>
+                  <Label fx:id="player2ScoreTitleLabel" alignment="CENTER" prefHeight="27.0" prefWidth="266.0" style="-fx-font-family: &quot;Arial Black&quot;; -fx-text-fill: white; -fx-font-size: 18px;" text="Player2 SCORE" />
+                  <Pane fx:id="player2ScorePane" prefHeight="200.0" prefWidth="200.0" />
+               </children>
+            </VBox>
+            <Pane fx:id="player2StatusPane" prefHeight="360.0" prefWidth="188.0" style="-fx-background-color: rgba(5, 10, 18, 1); -fx-border-color: rgba(255,255,255,0.8); -fx-border-width: 5px; -fx-border-radius: 8px; -fx-background-radius: 10;" />
          </children>
       </VBox>
       <Label fx:id="networkQualityLabel" visible="false" managed="false" alignment="CENTER_RIGHT" contentDisplay="CENTER" layoutX="982.0" layoutY="60.0" prefHeight="27.0" prefWidth="112.0" style="-fx-font-family: &quot;Arial Black&quot;; -fx-font-size: 15; -fx-text-fill: Blue;" text="2MS" textAlignment="CENTER" />

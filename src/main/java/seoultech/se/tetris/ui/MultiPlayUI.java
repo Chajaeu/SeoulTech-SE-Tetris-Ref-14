@@ -25,8 +25,8 @@ import seoultech.se.tetris.game.Game;
 import seoultech.se.tetris.infra.persistence.SettingsRepository;
 
 public final class MultiPlayUI extends PlayUI {
-    // 임시로 넣어둔 Player2 키
-    static final List<KeyCode> PLAYER_2_KEYS = List.of(
+    // 임시로 넣어둔 로컬 Player1 키
+    static final List<KeyCode> PLAYER_1_KEYS = List.of(
         KeyCode.A, KeyCode.D, KeyCode.S, KeyCode.W, KeyCode.CONTROL);
     private static final Color ATTACK_COLOR = Color.web("#85909D");
 
@@ -52,6 +52,7 @@ public final class MultiPlayUI extends PlayUI {
     private Pane opponentStatusPane;
     private Label opponentScoreLabel;
     private Label networkLabel;
+    private String networkLabelStyle;
     private Label p2pTimerLabel;
 
     public static void showLocal(Stage stage, UIResolution.Size resolution,
@@ -93,6 +94,7 @@ public final class MultiPlayUI extends PlayUI {
         opponentScoreLabel.prefHeightProperty().bind(scorePane.heightProperty());
         scorePane.getChildren().setAll(opponentScoreLabel);
         networkLabel = (Label) nodes.get("networkQualityLabel");
+        networkLabelStyle = networkLabel.getStyle();
         networkLabel.setVisible(true); networkLabel.setManaged(true);
         p2pTimerLabel = (Label) nodes.get("timerLabel");
         p2pTimerLabel.setVisible(timeMode); p2pTimerLabel.setManaged(timeMode);
@@ -127,8 +129,8 @@ public final class MultiPlayUI extends PlayUI {
         opponent = new MultiPlayUI();
         opponent.host = this;
         opponent.opponent = this;
-        connectPlayer(loader.getNamespace(), "player1", firstKeys, settings.isColorblindMode());
-        opponent.connectPlayer(loader.getNamespace(), "player2", PLAYER_2_KEYS, settings.isColorblindMode());
+        connectPlayer(loader.getNamespace(), "player1", PLAYER_1_KEYS, settings.isColorblindMode());
+        opponent.connectPlayer(loader.getNamespace(), "player2", firstKeys, settings.isColorblindMode());
 
         double scale = Math.min(resolution.getWidth() / designRoot.getPrefWidth(),
             resolution.getHeight() / designRoot.getPrefHeight());
@@ -205,8 +207,8 @@ public final class MultiPlayUI extends PlayUI {
             if (key == pauseKey) {
                 event.consume();
                 runUiAction(this::openPause);
-            } else if ((firstKeys.contains(key) && handleGameKey(key))
-                    || (PLAYER_2_KEYS.contains(key) && opponent.handleGameKey(key))) {
+            } else if ((firstKeys.contains(key) && opponent.handleGameKey(key))
+                    || (PLAYER_1_KEYS.contains(key) && handleGameKey(key))) {
                 event.consume();
             }
         });
@@ -352,6 +354,8 @@ public final class MultiPlayUI extends PlayUI {
         if (!p2pMode || viewDisposed) return;
         p2pTimerLabel.setText(formatTime(Math.max(0, remainingSeconds)));
         networkLabel.setText(rttMillis < 0 ? "— ms" : rttMillis + " ms");
+        String color = rttMillis >= 200 ? "red" : rttMillis >= 100 ? "yellow" : "blue";
+        networkLabel.setStyle(networkLabelStyle + "-fx-text-fill: " + color + ";");
     }
 
     void showP2PResult(Result.Winner winner, int score1, int score2,
