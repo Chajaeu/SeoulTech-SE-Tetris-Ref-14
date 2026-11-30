@@ -263,7 +263,8 @@ public class PlayUI {
         pauseKey = KeyCode.valueOf(settings.getKeyPause());
         bindGameKeys(KeyCode.valueOf(settings.getKeyLeft()),
             KeyCode.valueOf(settings.getKeyRight()), KeyCode.valueOf(settings.getKeyDown()),
-            KeyCode.valueOf(settings.getKeyRotate()), KeyCode.valueOf(settings.getKeyDrop()));
+            KeyCode.valueOf(settings.getKeyRotate()), KeyCode.valueOf(settings.getKeyRotateCCW()),
+            KeyCode.valueOf(settings.getKeyDrop()));
         refreshScoreboard(null);
         return true;
     }
@@ -290,7 +291,7 @@ public class PlayUI {
     }
 
     protected final void bindGameKeys(KeyCode left, KeyCode right, KeyCode down,
-            KeyCode rotate, KeyCode drop) {
+            KeyCode rotate, KeyCode rotateCCW, KeyCode drop) {
         gameActions.put(left, game::moveLeft);
         gameActions.put(right, game::moveRight);
         gameActions.put(down, () -> {
@@ -301,6 +302,7 @@ public class PlayUI {
             restartFallTimer();
         });
         gameActions.put(rotate, game::rotateCW);
+        gameActions.put(rotateCCW, game::rotateCCW);
         gameActions.put(drop, () -> {
             if (!game.hasCurrentMino()) {
                 return;

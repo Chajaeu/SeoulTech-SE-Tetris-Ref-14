@@ -281,7 +281,7 @@ public final class P2PGame implements AutoCloseable {
             gameUi.suspendForNetworkIssue(); parent = gameUi.designRoot;
         }
         P2PError popup = new P2PError(reason, this::isPeerConnected,
-            () -> dispatch(this::showLobby), this::returnToMain);
+            () -> dispatch(this::showLobby), this::returnToJoin);
         showPopup(parent, popup.getRoot()); error = popup;
     }
     private boolean isPeerConnected() {
@@ -307,6 +307,10 @@ public final class P2PGame implements AutoCloseable {
     private void returnToMain() {
         close(); stage.setScene(menuScene); stage.sizeToScene();
         AudioManager.playMenu();
+    }
+    private void returnToJoin() {
+        returnToMain();
+        MainMenuUI.openGameSetup(stage, menuRoot, resolution, "P2PGame.fxml");
     }
     private void dispatch(UiAction action) {
         Runnable task = () -> {

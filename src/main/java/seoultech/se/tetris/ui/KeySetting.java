@@ -53,7 +53,7 @@ public class KeySetting {
 
         String[] keyButtonIds = {
             "leftKeyButton", "rightKeyButton", "downKeyButton",
-            "rotateKeyButton", "dropKeyButton", "pauseKeyButton"
+            "rotateKeyButton", "rotateCcwKeyButton", "dropKeyButton", "pauseKeyButton"
         };
 
         for (String id : keyButtonIds) {
@@ -95,8 +95,9 @@ public class KeySetting {
             keys.setKeyRight(keyBindings.get(buttons[1]).name());
             keys.setKeyDown(keyBindings.get(buttons[2]).name());
             keys.setKeyRotate(keyBindings.get(buttons[3]).name());
-            keys.setKeyDrop(keyBindings.get(buttons[4]).name());
-            keys.setKeyPause(keyBindings.get(buttons[5]).name());
+            keys.setKeyRotateCCW(keyBindings.get(buttons[4]).name());
+            keys.setKeyDrop(keyBindings.get(buttons[5]).name());
+            keys.setKeyPause(keyBindings.get(buttons[6]).name());
             status.setStyle("-fx-text-fill: #B00020; -fx-font-size: 11px;");
             if (!keys.isValid()) {
                 status.setText("키가 중복되었거나 지원하지 않는 키입니다. 다른 키를 선택해주세요.");
@@ -138,7 +139,8 @@ public class KeySetting {
 
     private void displayKeys(SettingsDTO settings) {
         String[] keys = {settings.getKeyLeft(), settings.getKeyRight(), settings.getKeyDown(),
-            settings.getKeyRotate(), settings.getKeyDrop(), settings.getKeyPause()};
+            settings.getKeyRotate(), settings.getKeyRotateCCW(),
+            settings.getKeyDrop(), settings.getKeyPause()};
         int index = 0;
         for (Button button : keyBindings.keySet()) {
             KeyCode code = KeyCode.valueOf(keys[index++]);
@@ -152,6 +154,7 @@ public class KeySetting {
         target.setKeyRight(source.getKeyRight());
         target.setKeyDown(source.getKeyDown());
         target.setKeyRotate(source.getKeyRotate());
+        target.setKeyRotateCCW(source.getKeyRotateCCW());
         target.setKeyDrop(source.getKeyDrop());
         target.setKeyPause(source.getKeyPause());
     }

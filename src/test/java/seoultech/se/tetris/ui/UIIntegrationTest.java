@@ -657,10 +657,10 @@ class UIIntegrationTest {
         }
 
         @Test
-        void disconnectPausesGameAndWaitsBeforeReturningMain() throws Exception {
-            List<Peer> pair = connectPeers();
-            Peer host = pair.getFirst();
-            Peer guest = pair.getLast();
+        void disconnectPausesGameAndWaitsBeforeReturningJoin() throws Exception {
+            Peer host = openFromMainMenu(null, true), guest = openFromMainMenu(null, false);
+            onFx(() -> { host.click("startButton"); guest.click("startButton"); return null; });
+            awaitFx("실제 메뉴에서 로비 진입", () -> host.phase("LOBBY") && guest.phase("LOBBY"));
             readyPeers(host, guest);
             onFx(() -> {
                 guest.ui().close();
@@ -678,9 +678,13 @@ class UIIntegrationTest {
             onFx(() -> {
                 host.click("okButton");
                 assertTrue(host.phase("CLOSED"));
-                assertNotNull(host.node("testMainMenu", Label.class));
+                assertTrue(host.node("serverModeButton", ToggleButton.class).isSelected());
+                assertFalse(host.node("startButton", Button.class).isDisabled());
                 return null;
             });
+            Peer nextHost = openFromMainMenu(host.stage(), true), nextGuest = createPeer(false);
+            onFx(() -> { nextHost.click("startButton"); nextGuest.click("startButton"); return null; });
+            awaitFx("단절 복귀 후 재접속", () -> nextHost.phase("LOBBY") && nextGuest.phase("LOBBY"));
         }
 
         @Test
@@ -708,6 +712,13 @@ class UIIntegrationTest {
             Peer guest = pair.getLast();
             readyPeers(host, guest);
             onFx(() -> {
+                long[] rtts = {0, 99, 100, 199, 200, 700, 99, -1};
+                Color[] colors = {Color.BLUE, Color.BLUE, Color.YELLOW, Color.YELLOW,
+                    Color.RED, Color.RED, Color.BLUE, Color.BLUE};
+                for (int i = 0; i < rtts.length; i++) {
+                    host.ui().onMatchStatus(100, rtts[i]);
+                    assertEquals(colors[i], host.node("networkQualityLabel", Label.class).getTextFill());
+                }
                 host.ui().onMatchStatus(100, 700);
                 guest.ui().onMatchStatus(100, 700);
                 return null;
@@ -871,7 +882,12 @@ class UIIntegrationTest {
                     && guest.node("okButton", Button.class).isVisible());
                 onFx(() -> {
                     host.click("okButton"); guest.click("okButton");
-                    assertTrue(host.phase("CLOSED")); assertTrue(guest.phase("CLOSED")); return null;
+                    assertTrue(host.phase("CLOSED")); assertTrue(guest.phase("CLOSED"));
+                    assertTrue(host.node("serverModeButton", ToggleButton.class).isSelected());
+                    assertTrue(guest.node("serverModeButton", ToggleButton.class).isSelected());
+                    assertFalse(host.node("startButton", Button.class).isDisabled());
+                    assertFalse(guest.node("startButton", Button.class).isDisabled());
+                    return null;
                 });
                 System.out.println("PR97_TIMEOUT after_ms=" + timeoutMs + " error/paused/wait/confirm passed");
             }
